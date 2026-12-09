@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F3">
+<title>سوق أسوان — أسعار النهاردة</title>
+<meta name="description" content="أسعار الخضار والفاكهة واللحوم والسمك في سوق أسوان، متحدّثة كل يوم، وتعرف السعر زاد ولا نزل من أمس.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar__row">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">س</span>
+        <span class="brand__name">سوق أسوان</span>
+      </div>
+      <span class="date" id="dateLabel"></span>
+    </div>
+  </header>
+
+  <main id="screen" class="screen" tabindex="-1"></main>
+</div>
+
+<nav class="nav" aria-label="التنقل">
+  <div class="nav__inner">
+    <a href="#/" data-nav="home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>الأسعار</span>
+    </a>
+    <a href="#/shops" data-nav="shops">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5h16V20H4z"/><path d="M9 20v-6h6v6"/></svg>
+      <span>محلات</span>
+    </a>
+    <a href="#/search" data-nav="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <span>بحث</span>
+    </a>
+    <a href="#/sell" data-nav="sell">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>حدّث سعر</span>
+    </a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
