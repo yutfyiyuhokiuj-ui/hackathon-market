@@ -23,7 +23,7 @@
   <div class="dust" id="dust" aria-hidden="true"></div>
 
   <div class="lamp">
-    <button class="lamp__btn" id="lampBtn" type="button" aria-pressed="true" aria-label="اللمبة — اضغط تشغّلها أو تقفلها">
+    <button class="lamp__btn" id="lampBtn" type="button" aria-pressed="true" aria-label="اللمبة — اسحب الحبل من تحت الغطا تشغّلها أو تقفلها">
       <svg class="lamp__svg" viewBox="0 0 200 320" aria-hidden="true" focusable="false">
         <defs>
           <linearGradient id="metalG" x1="0" y1="0" x2="1" y2="0.2">
@@ -39,6 +39,12 @@
             <stop offset="0" stop-color="#FFD79A" stop-opacity=".9"/><stop offset=".45" stop-color="#FFBE72" stop-opacity=".34"/><stop offset="1" stop-color="#FFA94A" stop-opacity="0"/>
           </radialGradient>
           <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+          <linearGradient id="cordG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#48536A"/><stop offset=".5" stop-color="#242B37"/><stop offset="1" stop-color="#0E1218"/>
+          </linearGradient>
+          <radialGradient id="beadG" cx=".33" cy=".26" r=".82">
+            <stop offset="0" stop-color="#A3AFC5"/><stop offset=".42" stop-color="#5F6A80"/><stop offset=".78" stop-color="#2E3543"/><stop offset="1" stop-color="#141920"/>
+          </radialGradient>
         </defs>
         <ellipse cx="100" cy="304" rx="48" ry="8" fill="#000" opacity=".5"/>
         <path d="M66 302 Q100 313 134 302 L123 275 Q100 286 77 275 Z" fill="url(#metalG)"/>
@@ -53,11 +59,16 @@
         </g>
         <circle class="glow glow-a" cx="88" cy="196" r="80" fill="url(#glowG)"/>
         <circle class="glow" cx="88" cy="196" r="34" fill="url(#bulbG)"/>
-        <g class="cord">
-          <path d="M107 209 L116 263" stroke="#232A36" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-          <circle cx="116" cy="268" r="4.6" fill="#414A5A"/>
-          <circle cx="116" cy="268" r="2" fill="#6A7488"/>
+        <g class="cord" id="cordG">
+          <circle cx="106" cy="206" r="3.1" fill="#191E27"/>
+          <circle cx="105.1" cy="205.1" r="3.1" fill="none" stroke="#6D788F" stroke-width=".8" opacity=".55"/>
+          <path class="cord__line" id="cordLine" d="M106 206 Q107.4 231 113.5 255.4" stroke="url(#cordG)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <g class="cord__bead" id="cordBead" transform="translate(113.5 255.4)">
+            <circle r="5.4" fill="url(#beadG)"/>
+            <circle cx="-1.7" cy="-1.9" r="1.45" fill="#CBD6E7" opacity=".45"/>
+          </g>
         </g>
+        <path class="cord__hit" id="cordHit" d="M106 208 L114 300" aria-hidden="true"/>
       </svg>
     </button>
   </div>

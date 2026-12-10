@@ -108,8 +108,17 @@ body.gate-passed .gate{opacity:0; visibility:hidden; pointer-events:none}
 .gate.is-on .lamp .glow{opacity:1}
 .gate.is-on .lamp .glow-a{animation:glowPulse 4.5s ease-in-out infinite}
 @keyframes glowPulse{0%,100%{opacity:.85} 50%{opacity:1}}
-.lamp .cord{transform-origin:104px 188px; animation:cordSwing 5.5s ease-in-out infinite}
-@keyframes cordSwing{0%,100%{transform:rotate(-1.6deg)} 50%{transform:rotate(1.6deg)}}
+/* حبل اللمبة — بيتحرك بالـ JS (سحب وإفلات) */
+.lamp .cord{pointer-events:none}
+.lamp .cord__line{fill:none; stroke-linecap:round}
+.lamp .cord__bead{filter:drop-shadow(0 1.4px 1.6px rgba(0,0,0,.6))}
+.lamp .cord__hit{
+  fill:none; stroke:transparent; stroke-width:46; stroke-linecap:round;
+  pointer-events:stroke; cursor:grab; touch-action:none;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+}
+.lamp .cord__hit.is-grab{cursor:grabbing}
 .lamp__btn:focus-visible{outline:2px solid #FFD23F; outline-offset:6px; border-radius:18px}
 
 /* ---------------- الكارت ---------------- */
@@ -250,7 +259,7 @@ body.gate-passed .gate{opacity:0; visibility:hidden; pointer-events:none}
   .field{margin-bottom:9px}
 }
 @media (prefers-reduced-motion:reduce){
-  .lamp,.card,.lamp .cord,.gate.is-on .lamp .glow-a{animation:none}
+  .lamp,.card,.gate.is-on .lamp .glow-a{animation:none}
   .dust{display:none}
   .beam__fill{animation:none}
 }
