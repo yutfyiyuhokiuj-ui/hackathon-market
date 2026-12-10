@@ -163,6 +163,23 @@
 
   function pimg(p) { return 'assets/img/products/' + p.id + '.webp'; }
 
+  /* خط صغير لحركة السعر جوه الكارت */
+  function sparkline(p) {
+    var s = series(p), c = change(p);
+    var min = Math.min.apply(null, s), max = Math.max.apply(null, s);
+    if (max === min) max = min + 1;
+    var W = 100, H = 26, n = s.length;
+    var pts = s.map(function (v, i) {
+      var x = i * (W / (n - 1));
+      var y = H - 2 - ((v - min) / (max - min)) * (H - 5);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var color = c.diff > 0 ? '#B83224' : (c.diff < 0 ? '#0C7A4E' : '#9AA79F');
+    return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
   /* ---------------- card ---------------- */
   function cardHTML(p) {
     var c = change(p);
@@ -175,6 +192,7 @@
           '<span class="pcard__price">' + fmt(c.today) + '<span class="pcard__cur">ج.م</span></span>' +
           chgChip(c.diff) +
         '</span>' +
+        sparkline(p) +
       '</span></a></li>';
   }
 
@@ -182,10 +200,14 @@
   function renderHome() {
     var list = PRODUCTS.filter(function (p) { return state.filter === 'all' || p.cat === state.filter; });
 
+    var CAT_IMG = { veg: 'tomato', fruit: 'mango', meat: 'beef', fish: 'bolti' };
     var chips = '<div class="chips" role="group" aria-label="تصفية بالتصنيف">' +
       '<button class="chip" data-cat="all" aria-pressed="' + (state.filter === 'all') + '">الكل</button>' +
       CATS.map(function (c) {
-        return '<button class="chip" data-cat="' + c.id + '" aria-pressed="' + (state.filter === c.id) + '">' + c.name + '</button>';
+        var im = CAT_IMG[c.id];
+        return '<button class="chip" data-cat="' + c.id + '" aria-pressed="' + (state.filter === c.id) + '">' +
+          (im ? '<span class="chip__dot"><img src="' + pimg({ id: im }) + '" alt="" width="60" height="60" loading="lazy" decoding="async"></span>' : '') +
+          c.name + '</button>';
       }).join('') + '</div>';
 
     var groups = '';
@@ -214,28 +236,32 @@
       .sort(function (a, b) { return b.d - a.d; })[0];
 
     var hero = '<section class="hero">' +
+      '<img class="hero__bg" src="assets/img/shops/n1.webp" alt="" aria-hidden="true" width="720" height="480" decoding="async">' +
+      '<span class="hero__veil" aria-hidden="true"></span>' +
       '<p class="hero__kicker"><span class="hero__dot"></span>أسعار السوق · ' + DF_DATE.format(new Date()) + '</p>' +
-      '<h1 class="hero__title">أسعار سوق أسوان النهاردة</h1>' +
-      '<p class="hero__sum">' +
-        '<span>أرخص حاجة <b>' + esc(cheap.name) + ' ' + fmt(todayPrice(cheap)) + ' ج.م</b></span>' +
-        '<span>' + (riser
-          ? 'أكتر حاجة زادت <b>' + esc(riser.p.name) + ' +' + fmt(riser.d) + ' ج.م</b>'
-          : 'كل الأسعار زي أمس') + '</span>' +
-      '</p>' +
+      '<h1 class="hero__title">أسعار <span>سوق أسوان</span> النهاردة</h1>' +
+      '<div class="hero__stats">' +
+        '<div class="hstat"><span class="hstat__k">أرخص حاجة</span>' +
+          '<span class="hstat__v">' + esc(cheap.name) + ' <b>' + fmt(todayPrice(cheap)) + '</b> <i>ج.م</i></span></div>' +
+        '<div class="hstat"><span class="hstat__k">أكتر حاجة زادت</span>' +
+          (riser
+            ? '<span class="hstat__v">' + esc(riser.p.name) + ' <b>+' + fmt(riser.d) + '</b> <i>ج.م</i></span>'
+            : '<span class="hstat__v">كل الأسعار زي أمس</span>') + '</div>' +
+      '</div>' +
       '<p class="hero__time">آخر تحديث ' + updated + '</p>' +
     '</section>';
 
     screenEl.innerHTML = banner + hero +
       '<button class="searchbtn" data-go="search">' + ICON_SEARCH + '<span>دوّر على صنف… طماطم، فراخ، سمك</span></button>' +
       chips +
-      '<div class="how">' + ICON_INFO +
+      '<div class="how"><span class="how__ico">' + ICON_INFO + '</span>' +
         '<p>الأسعار دي من باعة سوق أسوان، وبتتحدّث كل يوم الصبح. شفت سعر مختلف؟ اضغط على الصنف وحدّثه في ثانية.</p>' +
       '</div>' +
       '<div class="meta"><span>' + list.length + ' صنف</span>' +
         '<span><span class="dot"></span>آخر تحديث: ' + updated + '</span></div>' +
       groups +
-      '<a class="cta" href="#/sell" style="margin-top:18px">أنا بائع — أحدّث سعر</a>' +
-      '<button class="cta cta--ghost" id="share" style="margin-top:10px;margin-bottom:8px">' + ICON_WA + 'شارك أسعار النهاردة</button>';
+      '<a class="cta" href="#/sell" style="margin-top:20px">أنا بائع — أحدّث سعر</a>' +
+      '<button class="cta cta--ghost" id="share" style="margin-top:10px;margin-bottom:10px">' + ICON_WA + 'شارك أسعار النهاردة</button>';
 
     Array.prototype.forEach.call(screenEl.querySelectorAll('.chip'), function (b) {
       b.addEventListener('click', function () {
@@ -271,10 +297,10 @@
   /* ---------------- search ---------------- */
   function renderSearch() {
     screenEl.innerHTML =
-      '<div class="searchfield">' + ICON_SEARCH +
+      '<div class="searchwrap"><div class="searchfield">' + ICON_SEARCH +
         '<input class="input" id="q" type="search" inputmode="search" autocomplete="off" ' +
         'placeholder="اكتب اسم الصنف…" aria-label="ابحث عن صنف" value="' + esc(state.q) + '">' +
-      '</div>' +
+      '</div></div>' +
       '<div id="results"></div>';
 
     var input = document.getElementById('q');
@@ -339,18 +365,26 @@
     var area = padX + ',' + (H - padB) + ' ' + line + ' ' + (W - padX) + ',' + (H - padB);
     var lastX = x(n - 1), lastY = y(values[n - 1]);
 
+    var grid = '';
+    [0.5, 1].forEach(function (f) {
+      var gy = (H - padB - f * (H - padT - padB)).toFixed(1);
+      grid += '<line x1="' + padX + '" y1="' + gy + '" x2="' + (W - padX) + '" y2="' + gy +
+        '" stroke="#E9E0D1" stroke-width="1" stroke-dasharray="3 6"/>';
+    });
+
     return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
       'aria-label="سعر آخر ١٤ يوم">' +
       '<defs><linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#0E7C6B" stop-opacity=".16"/>' +
-        '<stop offset="100%" stop-color="#0E7C6B" stop-opacity="0"/>' +
+        '<stop offset="0%" stop-color="#0F7A5D" stop-opacity=".22"/>' +
+        '<stop offset="100%" stop-color="#0F7A5D" stop-opacity="0"/>' +
       '</linearGradient></defs>' +
-      '<line x1="' + padX + '" y1="' + (H - padB) + '" x2="' + (W - padX) + '" y2="' + (H - padB) + '" stroke="#E4E8E3" stroke-width="1"/>' +
+      grid +
+      '<line x1="' + padX + '" y1="' + (H - padB) + '" x2="' + (W - padX) + '" y2="' + (H - padB) + '" stroke="#E9E0D1" stroke-width="1"/>' +
       '<polygon points="' + area + '" fill="url(#chartGrad)"/>' +
-      '<polyline points="' + line + '" fill="none" stroke="#0E7C6B" stroke-width="2.4" ' +
+      '<polyline points="' + line + '" fill="none" stroke="#0F7A5D" stroke-width="2.6" ' +
         'stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="8" fill="#0E7C6B" opacity=".12"/>' +
-      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="3.6" fill="#fff" stroke="#0E7C6B" stroke-width="2.4"/>' +
+      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="9" fill="#0F7A5D" opacity=".14"/>' +
+      '<circle cx="' + lastX.toFixed(1) + '" cy="' + lastY.toFixed(1) + '" r="4" fill="#fff" stroke="#0F7A5D" stroke-width="2.6"/>' +
       '</svg>';
   }
 
@@ -375,7 +409,8 @@
     var sellers = sellersOf(p);
     var sellerRows = sellers.map(function (sl, i) {
       return '<li><span class="seller' + (i === 0 ? ' seller--best' : '') + '">' +
-        (i === 0 ? '<span class="tag">أرخص</span>' : '') + esc(sl.name) + '</span>' +
+        '<span class="seller__rank">' + (i + 1) + '</span>' + esc(sl.name) +
+        (i === 0 ? '<span class="tag">أرخص</span>' : '') + '</span>' +
         '<span class="val">' + fmt(sl.price) + ' ج.م</span></li>';
     }).join('');
 
@@ -399,42 +434,49 @@
 
     screenEl.innerHTML =
       '<a class="back" href="#/">' + ICON_BACK + 'رجوع للأسعار</a>' +
-      '<div class="phero">' +
-        '<img src="' + pimg(p) + '" alt="' + esc(p.name) + '" width="480" height="480" decoding="async">' +
-        '<span class="pill">' + catName(p.cat) + '</span>' +
-      '</div>' +
-      '<div class="phead">' +
-        '<h1>' + esc(p.name) + '</h1>' +
-        '<div class="prow"><span class="big">' + fmt(c.today) + '</span>' +
-          '<span class="bigunit">ج.م / ' + p.unit + '</span></div>' +
-        '<div class="chgline">' + chgChip(c.diff) + '<span>' + diffText + '</span></div>' +
-      '</div>' +
-      '<div class="card">' +
-        '<div class="card__head"><span class="card__title">السعر آخر ١٤ يوم</span>' +
-        '<span class="card__hint">بالجنيه للكيلو</span></div>' +
-        chartSVG(s) +
-        '<div class="chart__axis"><span>من ١٣ يوم</span><span>النهاردة</span></div>' +
-      '</div>' +
-      '<div class="stats">' +
-        '<div class="stat"><span class="stat__k">أقل سعر</span><span class="stat__v">' + fmt(min) + '</span></div>' +
-        '<div class="stat"><span class="stat__k">أعلى سعر</span><span class="stat__v">' + fmt(max) + '</span></div>' +
-        '<div class="stat"><span class="stat__k">المتوسط</span><span class="stat__v">' + fmt(avg) + '</span></div>' +
-      '</div>' +
-      '<div class="card">' +
-        '<div class="card__head"><span class="card__title">أسعار الباعة النهاردة</span>' +
-        '<span class="card__hint">' + sellers.length + ' بائع</span></div>' +
-        '<ul class="updates sellers">' + sellerRows + '</ul>' +
-      '</div>' +
-      alertHTML +
-      '<div class="card">' +
-        '<div class="card__head"><span class="card__title">آخر التحديثات</span></div>' +
-        '<ul class="updates">' + history.map(function (h) {
-          return '<li><span><span class="who">' + esc(h.who) + '</span>' +
-            '<span class="when">' + esc(h.when) + '</span></span>' +
-            '<span class="val">' + fmt(h.val) + ' ج.م</span></li>';
-        }).join('') + '</ul>' +
-      '</div>' +
-      '<a class="cta" href="#/sell/' + p.id + '">حدّث السعر</a>';
+      '<div class="pdp">' +
+        '<div class="pdp__media">' +
+          '<div class="phero">' +
+            '<img src="' + pimg(p) + '" alt="' + esc(p.name) + '" width="480" height="480" decoding="async">' +
+            '<span class="phero__grad" aria-hidden="true"></span>' +
+            '<span class="pill">' + catName(p.cat) + '</span>' +
+            '<span class="phero__price"><span class="phero__num">' + fmt(c.today) + '</span>' +
+              '<span class="phero__unit">ج.م / ' + p.unit + '</span></span>' +
+          '</div>' +
+          '<div class="phead">' +
+            '<h1>' + esc(p.name) + '</h1>' +
+            '<div class="chgline">' + chgChip(c.diff) + '<span>' + diffText + '</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pdp__info">' +
+          '<div class="card" style="margin-top:0">' +
+            '<div class="card__head"><span class="card__title">السعر آخر ١٤ يوم</span>' +
+            '<span class="card__hint">بالجنيه للكيلو</span></div>' +
+            chartSVG(s) +
+            '<div class="chart__axis"><span>من ١٣ يوم</span><span>النهاردة</span></div>' +
+          '</div>' +
+          '<div class="stats">' +
+            '<div class="stat"><span class="stat__k">أقل سعر</span><span class="stat__v">' + fmt(min) + '</span></div>' +
+            '<div class="stat"><span class="stat__k">أعلى سعر</span><span class="stat__v">' + fmt(max) + '</span></div>' +
+            '<div class="stat"><span class="stat__k">المتوسط</span><span class="stat__v">' + fmt(avg) + '</span></div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card__head"><span class="card__title">أسعار الباعة النهاردة</span>' +
+            '<span class="card__hint">' + sellers.length + ' بائع</span></div>' +
+            '<ul class="updates sellers">' + sellerRows + '</ul>' +
+          '</div>' +
+          alertHTML +
+          '<div class="card">' +
+            '<div class="card__head"><span class="card__title">آخر التحديثات</span></div>' +
+            '<ul class="updates">' + history.map(function (h) {
+              return '<li><span><span class="who">' + esc(h.who) + '</span>' +
+                '<span class="when">' + esc(h.when) + '</span></span>' +
+                '<span class="val">' + fmt(h.val) + ' ج.م</span></li>';
+            }).join('') + '</ul>' +
+          '</div>' +
+          '<a class="cta" href="#/sell/' + p.id + '">حدّث السعر</a>' +
+        '</div>' +
+      '</div>';
 
     var saveAlert = document.getElementById('alertSave');
     if (saveAlert) {
@@ -469,19 +511,23 @@
     }).join('');
 
     screenEl.innerHTML =
+      '<div class="sellwrap">' +
       '<h1 class="form-title">حدّث سعر</h1>' +
       '<p class="form-sub">اكتب سعر النهاردة وهيوصل لكل الناس اللي بتشوف السوق.</p>' +
-      '<div class="field"><label for="sel">الصنف</label>' +
-        '<select class="input" id="sel">' + opts + '</select></div>' +
-      '<div class="field"><label for="price">السعر النهاردة (ج.م / كيلو)</label>' +
-        '<div class="money"><input class="input" id="price" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0.00">' +
-        '<span class="money__suffix">ج.م / كيلو</span></div>' +
-        '<div class="quick" id="quick"></div>' +
-        '<p class="err" id="err"></p></div>' +
-      '<div class="field"><label for="shop">اسم المحل (اختياري)</label>' +
-        '<input class="input" id="shop" type="text" autocomplete="off" placeholder="مثال: محل الأمانة — سوق الخضار"></div>' +
+      '<div class="card" style="margin-top:16px">' +
+        '<div class="field" style="margin-top:0"><label for="sel">الصنف</label>' +
+          '<select class="input" id="sel">' + opts + '</select></div>' +
+        '<div class="field"><label for="price">السعر النهاردة (ج.م / كيلو)</label>' +
+          '<div class="money"><input class="input" id="price" type="number" inputmode="decimal" step="0.25" min="0" placeholder="0.00">' +
+          '<span class="money__suffix">ج.م / كيلو</span></div>' +
+          '<div class="quick" id="quick"></div>' +
+          '<p class="err" id="err"></p></div>' +
+        '<div class="field"><label for="shop">اسم المحل (اختياري)</label>' +
+          '<input class="input" id="shop" type="text" autocomplete="off" placeholder="مثال: محل الأمانة — سوق الخضار"></div>' +
+      '</div>' +
       '<button class="cta" id="save">' + ICON_CHECK + 'حفظ السعر</button>' +
-      '<p class="hint">التحديث بيظهر فورًا على السوق. نسخة الهاكاثون دي بتحفظ على الجهاز نفسه من غير سيرفر.</p>';
+      '<p class="hint">التحديث بيظهر فورًا على السوق. نسخة الهاكاثون دي بتحفظ على الجهاز نفسه من غير سيرفر.</p>' +
+      '</div>';
 
     var sel = document.getElementById('sel');
     var price = document.getElementById('price');
@@ -557,15 +603,24 @@
     var h12 = h % 12; if (h12 === 0) h12 = 12;
     return h12 + (m === '00' ? '' : ':' + m) + ' ' + suffix;
   }
-  function is24(s) { return s.open === s.close; }
+  function is24(s) { return !!s.open && s.open === s.close; }
+  function hoursFor(s, now) {
+    if (now.getDay() === 5 && s.fri) {
+      return s.fri.closed ? { closed: true } : { open: s.fri.open, close: s.fri.close };
+    }
+    return (s.open && s.close) ? { open: s.open, close: s.close } : null;
+  }
   function openState(s, now) {
     if (is24(s)) return { open: true, text: 'مفتوح 24 ساعة' };
+    var h = hoursFor(s, now);
+    if (!h) return { open: null, text: 'المواعيد مش متسجلة على جوجل' };
+    if (h.closed) return { open: false, text: 'مقفول الجمعة' };
     var m = now.getHours() * 60 + now.getMinutes();
-    var o = toMin(s.open), c = toMin(s.close);
+    var o = toMin(h.open), c = toMin(h.close);
     var open = c > o ? (m >= o && m < c) : (m >= o || m < c);
     return {
       open: open,
-      text: open ? 'شغال لحد ' + hourLabel(s.close) : 'هيفتح ' + hourLabel(s.open)
+      text: open ? 'شغال لحد ' + hourLabel(h.close) : 'هيفتح ' + hourLabel(h.open)
     };
   }
 
@@ -585,22 +640,25 @@
 
     var cards = list.map(function (it) {
       var s = it.s, st = it.st;
+      var addr = [s.address, s.area].filter(Boolean).join('، ');
+      var hoursText = is24(s) ? 'شغال 24 ساعة' :
+        ((s.open && s.close) ? 'من ' + hourLabel(s.open) + ' لـ ' + hourLabel(s.close) : 'المواعيد مش متسجلة على جوجل');
       return '<article class="shop">' +
         '<div class="shop__cover">' +
-          '<img src="assets/img/shops/' + s.id + '.webp" alt="' + esc(s.name) + '" ' +
+          '<img src="assets/img/shops/' + (s.img || s.id) + '.webp" alt="" ' +
             'width="720" height="480" loading="lazy" decoding="async">' +
-          '<span class="state ' + (st.open ? 'state--open' : 'state--closed') + '">' +
-            (st.open ? 'مفتوح دلوقتي' : 'مقفول') + '</span>' +
+          (st.open === null ? '' :
+            '<span class="state ' + (st.open ? 'state--open' : 'state--closed') + '">' +
+              (st.open ? 'مفتوح دلوقتي' : 'مقفول') + '</span>') +
+          '<span class="shop__dist">' + ICON_PIN + distLabel(it.d) + '</span>' +
         '</div>' +
         '<div class="shop__body">' +
           '<h2 class="shop__name">' + esc(s.name) + '</h2>' +
-          '<p class="shop__kind">' + esc(s.kind) + ' · <b>' + distLabel(it.d) + '</b></p>' +
-          '<p class="shop__addr">' + ICON_PIN + '<span>' + esc(s.address) + '، ' + esc(s.area) + '</span></p>' +
-          '<p class="shop__hours">' +
-            (is24(s) ? 'شغال 24 ساعة' : 'من ' + hourLabel(s.open) + ' لـ ' + hourLabel(s.close)) +
-          '</p>' +
+          '<p class="shop__kind">' + esc(s.kind) + '</p>' +
+          (addr ? '<p class="shop__addr">' + ICON_PIN + '<span>' + esc(addr) + '</span></p>' : '') +
+          '<p class="shop__hours">' + hoursText + '</p>' +
           '<div class="shop__actions">' +
-            '<a class="btn-mini" href="tel:' + s.phone.replace(/\s/g, '') + '">' + ICON_PHONE + 'اتصال</a>' +
+            (s.phone ? '<a class="btn-mini" href="tel:' + s.phone.replace(/\s/g, '') + '">' + ICON_PHONE + 'اتصال</a>' : '') +
             '<button class="btn-mini btn-mini--ghost" data-map="' + s.id + '">' + ICON_PIN + 'على الخريطة</button>' +
           '</div>' +
         '</div>' +
@@ -614,8 +672,8 @@
       areaChips +
       '<div class="card mapcard"><div id="map"><div class="mapfallback">بنحمّل الخريطة…</div></div></div>' +
       '<div class="meta"><span>' + list.length + ' محلات</span><span>الأقرب الأول</span></div>' +
-      '<div id="shopList">' + cards + '</div>' +
-      '<p class="hint" style="text-align:center;margin-top:14px">المحلات والأرقام دي نماذج للعرض في الهاكاثون.</p>';
+      '<div id="shopList" class="shops" style="margin-top:12px">' + cards + '</div>' +
+      '<p class="hint" style="text-align:center;margin-top:16px">المحلات والأرقام والمواعيد من جوجل مابس · المواعيد ممكن تتغير · الصور للتوضيح</p>';
 
     Array.prototype.forEach.call(screenEl.querySelectorAll('[data-area]'), function (b) {
       b.addEventListener('click', function () {
